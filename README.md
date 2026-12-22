@@ -1,0 +1,96 @@
+# Atlas
+
+Atlas is a browser-based map and route planner with an Italian interface. It starts in Florence. Search for another town, an address or a latitude/longitude pair to move elsewhere.
+
+## Run locally
+
+On Windows with Python 3 installed, double-click **Avvia-Atlas.cmd**. On Linux and macOS, run `python3 start.py`. The launcher serves only the dist folder on the loopback interface and opens a browser. Stop the server with Ctrl+C.
+
+For Docker, run `docker build -t atlas .` and then `docker run --rm -p 127.0.0.1:8080:80 atlas`. Open http://localhost:8080. You can also deploy the contents of dist to a static HTTPS host. Opening index.html directly via a file URL prevents browsers from loading the local map tiles.
+
+## Try it
+
+- Use the city guide, select a pin or right-click a point. On a touch screen, dismiss the panel before tapping a coordinate.
+- Choose **Percorsi**. Enter two addresses, tap the map twice, or select **Dal Duomo a Ponte Vecchio**. Switch between walking, cycling and driving. Click a maneuver to see it on the map or export a GPX track.
+- Use category filters at street zoom. Pan and press **Cerca in questa zona** to refresh the list. The filters use loaded map features, so coverage varies by zoom and location.
+- Use **Livelli** to toggle labels, places or the dark theme. Open **Terreno 3D** from an itinerary. Atlas can also draw a terrain model on Canvas when WebGL 2 is unavailable. Most areas require internet access.
+- A shared URL contains coordinates, not personal lists. Recipients need access to the same deployment. Location and clipboard support depend on the browser and secure context.
+
+## Architecture and data
+
+The readable JavaScript, CSS and HTML in dist are the application source. No package installation, API key or compilation is required. Leaflet 1.9.4 manages the 2D viewport. The custom canvas layer in cartography.js renders OpenMapTiles vector features, avoids label collisions and indexes nearby places. The decoder bundle combines @mapbox/vector-tile 2 and pbf 4. MapLibre GL JS 5.15.0 handles 3D. Interface icons are Lucide 0.468.0 and text is Inter.
+
+The project includes 20 z14 OpenFreeMap tiles around Florence, 30 z9–10 OpenFreeMap tiles around Mont Blanc, 36 z12–13 tiles and 20 z12 Terrarium elevation tiles around Trevi, and three example Valhalla responses. They are snapshots, and the rest of the world needs a connection. Map data © OpenStreetMap contributors under ODbL 1.0, via OpenFreeMap and © OpenMapTiles. See https://www.openstreetmap.org/copyright and dist/credits.html for provenance, photo licenses and third-party notices. The map and photo assets retain their own licenses. The MIT license covers original application code only.
+
+Search text and approximate map center go to photon.komoot.io. Coordinates for live directions go to valhalla1.openstreetmap.de. Map tiles and 3D styles come from tiles.openfreemap.org. Bookmarks, the last 30 viewed locations and the theme use browser storage. No Atlas account or analytics service is required. For large public deployments, review service policies and replace demo services with appropriate hosted or self-managed endpoints. The server provided here serves static files only.
+
+Route times do not include live traffic. Routing can snap to a nearby accessible road. Check local restrictions, trail conditions and signs. This version does not provide in-motion guidance, live traffic, street-level imagery or community reviews.
+
+## Development checks
+
+Run `node --test tests/*.test.cjs` with Node.js 20 or newer. The tests decode bundled tiles and the three polyline6 examples, and check parsing and formatting. No network is needed for the tests.
+
+REA 7.2.0 was used for a static inspection of the local Leaflet distribution. To reproduce it with the REA CLI, copy dist/vendor/leaflet.js to an empty folder and run `rea-agents analyze-javascript-application /absolute/path/to/folder --json`. Its static analysis has bounded alias resolution and does not establish runtime correctness. No Google Maps source, private interfaces or Google map data are included.
+
+## Sentieri
+
+Start at `/#sentieri` or choose **Sentieri**. **Mondo** opens near Mont Blanc from the home guide. Choose a preset, enter a route name or explore around a place on the main map. Try the [Tour du Mont Blanc](./#sentieri/wmt-hiking-relation-124456) or [Annapurna](./#sentieri/wmt-hiking-relation-1187310).
+
+Choose **Italia** for the regional database. Use the region, sport, distance, declared ascent and CAI grade filters, or search for a trail number, a location in the route metadata or an operator. **Cerca qui** ranks routes relative to the center of the map using their bounding-box centers. The eight first matching traces are drawn where available. Select a row or a numbered marker to load a full route. Try [Trevi – Casetta Ciccaia](./#sentieri/7545357).
+
+- **Mondo** queries Waymarked Trails by name, visible area and activity on demand. Searches send text to Waymarked Trails and can fall back to Photon for a place. Zoom in and choose **Cerca qui**. This returns up to 80 OSM relations or ways. Data coverage varies. Routes assembled from other stages may need to be opened stage by stage in the source.
+- **Raccolta** stores saved trails and imports in IndexedDB for the current browser and origin. Multiple compatible files may be selected or dragged in. GPX tracks and routes, KML lines, KMZ, TCX, FIT GPS records, GeoJSON lines and ZIP collections are supported. Each file becomes a single track, with separate segments when supported. Maximum 60 files and 32 MB per batch, 16 MB and 200,000 points per file, 24 MB expanded per archive. GPX export preserves segment breaks and available point elevations. Atlas does not import photos, reviews, times, sensors or account information. Use files you may export from your services. Proprietary trail catalogs are not mirrored.
+- **GPS** asks for confirmation before watching your location. Keep the screen on and the page in the foreground. Low-accuracy fixes are ignored. Time gaps above 90 seconds start a new segment. Press **Fine** to stop. Leaving Sentieri stops the watch. Atlas periodically saves a local draft when two valid points have been recorded. Device restrictions, closing the page or clearing site data can cause loss. Export a GPX backup.
+- **Stampa o salva la scheda in PDF** opens the browser print dialog. The schematic includes endpoints, an approximate scale and a selection of nearby features. Wait for the altitude profile before printing to include it.
+- Heights come from the file when all samples have elevation. Otherwise Atlas requests Mapzen Terrarium tiles from AWS, including for hillshade and contours. The service receives tile coordinates. External base maps can reveal the area viewed. Waymarked Trails receives the search bounds and requested route IDs. Imported files and recorded points are processed on the device. Choosing directions to a trailhead sends coordinates to the routing service.
+- The profile uses approximately 26 m spacing or a coarser interval on long tracks. Vertical changes smaller than 4 m are accumulated before counting. Estimates vary by terrain resolution, sampling, route direction and device accuracy. Gaps are excluded. Markers A and B refer to geometry order. A tagged ascent can differ from an estimate. Nearby features are sampled within 250 m straight-line distance, with at most 20 shown. A map feature can have more than one OSM object. Verify local access, weather, water safety, signs and closures. Atlas does not provide live trail status or emergency assistance. Downloading this project gives access to the included data locally. Full base mapping and terrain still require connectivity.
+
+## Explore a route or a street
+
+- **Terreno 3D** uses a height model and renders it interactively. Set **Rilievo** to 1× for the nominal height scale or 1.5×, 2× or 3× to exaggerate the relief. The Canvas option uses illustrative colors. It cannot show current snow, weather or trail conditions.
+- **Simula** moves an avatar at a simulated pace, with pause, speed and position controls. Grade is the signed elevation change divided by horizontal distance, expressed as a percentage over nearby samples in the same segment. It is an estimate. Very short baselines and missing elevations can leave it unavailable.
+- **Segui GPS** follows device fixes while the page is active and permission is granted. Live grade depends on accurate altitude readings and distance traveled. Use **Registra con GPS** to record a track. The viewer is for planning and does not provide turn-by-turn voice guidance or live traffic.
+- Drag the yellow person onto a road or select it and then tap the map. Panoramax receives the area and requests for photos. Browse neighboring photos where available. Dates, credits and licensing depend on each photo. This is separate from simulated travel.
+- **Segnalazioni** lets you place, reposition before saving, expire and remove your own reports in this browser. The fixed camera layer stays on, grouped at low zoom. Orange dashes identify mapped construction roads. The catalog can omit sites and include inactive ones. Use posted speed limits. Reports are local and do not reach other users.
+
+## Worldwide data
+
+The application bundles 12 example routes and a road camera database. These adapted databases are © OpenStreetMap contributors under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The live trail overlay is by Sarah Hoffmann via [Waymarked Trails](https://waymarkedtrails.org/), CC BY-SA 3.0. Photos are requested from [Panoramax](https://panoramax.fr/) on demand.
+
+- Download each hiking relation listed in tools/world.cjs from the Waymarked Trails details endpoint documented in that script. Save each as routeID in a directory and run `node tools/world.cjs DIRECTORY`. The output is a gzipped JSON array with segmented coordinates.
+- For cameras, download [world-all.csv](https://speedcams.world/downloads/world/world-all.csv) from [SpeedCams.world](https://speedcams.world/download). Run `python tools/cameras.py world-all.csv dist/cameras.bin`. The 2026-09-21 snapshot contains 76,037 fixed records across 124 country codes, 483 red-light and 127 average-speed records. The packed rows contain latitude, longitude, type index, ID, indicated limit, unit and country code. Update the date in dist/roads.js, counts in the tests and notices when refreshing.
+
+## Italian data provenance and regeneration
+
+The snapshot contains 38,077 routes and 242,255 point features from all 20 Italian regions.
+
+| Source extract | Route records |
+|---|---:|
+| Abruzzo | 957 |
+| Basilicata | 154 |
+| Calabria | 481 |
+| Campania | 701 |
+| Emilia Romagna | 2,108 |
+| Friuli Venezia Giulia | 1,214 |
+| Lazio | 1,603 |
+| Liguria | 1,773 |
+| Lombardia | 5,040 |
+| Marche | 982 |
+| Molise | 166 |
+| Piemonte | 6,441 |
+| Puglia | 339 |
+| Sardegna | 646 |
+| Sicilia | 988 |
+| Toscana | 4,336 |
+| Trentino Alto Adige | 5,812 |
+| Umbria | 461 |
+| Valle Aosta | 1,348 |
+| Veneto | 2,527 |
+
+Italian routes and outdoor features in dist/trails are an adapted database © OpenStreetMap contributors, shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The [regional extracts](https://download.openstreetmap.fr/extracts/europe/italy/) were retrieved on 21 December 2026. A region identifies a source extract. Routes can cross borders. IDs deduplicate records between extracts. The data cover selected activity relations and point categories. Only direct way members are processed, excluding alternatives, access links and some side trips. The builder omits routes with unavailable required ways, certain closed states, explicit route-level access restrictions and lengths below 50 m. Disconnected parts can still be present. Grades and access flags are community metadata.
+
+The .bin files contain gzipped UTF-8 JSON. index.bin contains relation IDs, metadata, bounds and chunk numbers. paths-N.bin maps IDs to surface lengths and polyline6 segments, decoded by geo.js. poi.bin contains OSM ID with type prefix, category, latitude, longitude, name or reference, elevation label and drinking water tag.
+
+For a new snapshot, install Python 3 and osmium 4.4.0. Download each of the 20 regional files named REGION-latest.osm.pbf into a fresh directory on one filesystem. Run `python /path/to/atlas/tools/rebuild.py` from that directory. This uses hard links for staging, several GB of RAM and local work space. Copy the packed files into dist/trails, preserving world.bin, update the date in the credits and documentation, then run tests. New snapshots can have different IDs and counts.
+
+To exercise file formats, install local development dependencies with `npm install --no-save --no-package-lock @xmldom/xmldom fit-file-parser@7.1.0 esbuild@0.25` and run `node --test tests/formats.cjs`. Rebuild the FIT reader with `npx esbuild tools/fit-entry.js --bundle --minify --format=iife --global-name=AtlasFIT --outfile=dist/vendor/fit.js`. ZIP and gzip decoding use fflate 0.8.4. License notices for dependencies, photographs and terrain are in dist/credits.html.
