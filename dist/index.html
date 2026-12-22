@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Atlas · Mappe, percorsi e sentieri</title>
+    <meta
+      name="description"
+      content="Cerca luoghi, salva i preferiti e pianifica percorsi a piedi, in bici o in auto."
+    />
+    <link rel="icon" href="img/atlas.svg" />
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <link rel="stylesheet" href="vendor/maplibre.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="trails.css" />
+    <script defer src="vendor/leaflet.js"></script>
+    <script defer src="vendor/decoder.js"></script>
+    <script defer src="vendor/lucide.js"></script>
+    <script defer src="cartography.js"></script>
+    <script defer src="geo.js"></script>
+    <script defer src="atlas.js"></script>
+    <script defer src="vendor/fflate.js"></script>
+    <script defer src="trail-data.js"></script>
+    <script defer src="terrain.js"></script>
+    <script defer src="recorder.js"></script>
+    <script defer src="sheet.js"></script>
+    <link rel="stylesheet" href="world.css" />
+    <script defer src="journey.js"></script>
+    <script defer src="roads.js"></script>
+    <script defer src="street.js"></script>
+    <script defer src="vista.js"></script>
+    <script defer src="trails.js"></script>
+  </head>
+  <body>
+    <nav id="rail" aria-label="Navigazione">
+      <button class="brand" data-do="home" title="Atlas · Firenze">
+        <img src="img/atlas.svg" alt="" />Atlas
+      </button>
+      <button data-do="home" class="active">
+        <i data-lucide="compass"></i>Esplora
+      </button>
+      <button data-do="directions"><i data-lucide="route"></i>Percorsi</button>
+      <button data-do="trek">
+        <i data-lucide="mountain-snow"></i>Sentieri
+      </button>
+      <button data-do="saved"><i data-lucide="bookmark"></i>Salvati</button>
+      <button data-do="recent"><i data-lucide="history"></i>Recenti</button>
+      <div class="space"></div>
+      <button data-do="theme" title="Tema scuro" aria-label="Tema scuro">
+        <i data-lucide="moon"></i>
+      </button>
+      <button data-do="info" title="Informazioni" aria-label="Informazioni">
+        <i data-lucide="info"></i>
+      </button>
+    </nav>
+    <main>
+      <div id="map" aria-label="Mappa interattiva"></div>
+      <div id="bar">
+        <form id="search" class="surface" role="search">
+          <button title="Cerca" aria-label="Cerca">
+            <i data-lucide="search"></i>
+          </button>
+          <input
+            id="query"
+            type="search"
+            placeholder="Cerca su Atlas"
+            aria-label="Cerca su Atlas"
+            autocomplete="off"
+            maxlength="160"
+          />
+          <button hidden type="button" data-do="clear" title="Cancella ricerca">
+            <i data-lucide="x"></i>
+          </button>
+          <span></span>
+          <button
+            type="button"
+            data-do="directions"
+            title="Indicazioni stradali"
+            aria-label="Indicazioni stradali"
+          >
+            <svg width="30" height="30" viewBox="0 0 32 32">
+              <rect
+                x="4.65"
+                y="4.65"
+                width="22.7"
+                height="22.7"
+                rx="4"
+                transform="rotate(45 16 16)"
+                fill="currentColor"
+              />
+              <path
+                d="M10 21v-6a1 1 0 0 1 1-1h7v-4l6 5-6 5v-4h-5a1 1 0 0 0-1 1v4z"
+                fill="white"
+              />
+            </svg>
+          </button>
+        </form>
+        <div id="cats" aria-label="Categorie"></div>
+      </div>
+      <section id="panel" class="surface" aria-label="Esplora" hidden></section>
+      <div id="suggest" class="surface" hidden></div>
+      <aside id="roadBox" class="surface" hidden></aside>
+      <aside id="street" class="surface" hidden></aside>
+      <div id="travel" class="surface" hidden></div>
+      <div id="controls">
+        <button
+          data-trip="3d"
+          title="Terreno 3D"
+          aria-label="Terreno 3D"
+          class="mount3"
+        >
+          3D
+        </button>
+        <button
+          id="walker"
+          title="Immagini stradali"
+          aria-label="Immagini stradali"
+        ></button>
+        <button data-road="show" title="Segnalazioni" aria-label="Segnalazioni">
+          <i data-lucide="message-square-plus"></i>
+        </button>
+        <button data-do="layers" title="Livelli" aria-label="Livelli">
+          <i data-lucide="layers"></i>
+        </button>
+        <button
+          data-do="locate"
+          title="La mia posizione"
+          aria-label="La mia posizione"
+        >
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <div class="surface zoom">
+          <button data-do="in" title="Aumenta zoom" aria-label="Aumenta zoom">
+            <i data-lucide="plus"></i></button
+          ><button data-do="out" title="Riduci zoom" aria-label="Riduci zoom">
+            <i data-lucide="minus"></i>
+          </button>
+        </div>
+      </div>
+      <div id="layers" class="surface" hidden></div>
+      <div id="credit">
+        <a
+          id="wayCredit"
+          href="https://waymarkedtrails.org/"
+          target="_blank"
+          rel="noopener"
+          hidden
+          >© Waymarked Trails</a
+        ><span id="scale"></span
+        ><a href="https://openfreemap.org/" target="_blank" rel="noopener"
+          >OpenFreeMap</a
+        >
+        ·
+        <a href="https://openmaptiles.org/" target="_blank" rel="noopener"
+          >© OpenMapTiles</a
+        >
+        ·
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener"
+          >© OpenStreetMap</a
+        >
+        · <a href="credits.html" target="_blank" rel="noopener">Crediti</a>
+      </div>
+      <input
+        type="file"
+        id="trackFiles"
+        multiple
+        hidden
+        accept=".gpx,.kml,.kmz,.geojson,.json,.fit,.tcx,.zip"
+      />
+      <div id="trekControls" hidden></div>
+      <div id="recorder" hidden></div>
+      <div id="toast" role="status" hidden></div>
+      <div id="three" hidden>
+        <div id="gl"></div>
+        <div id="vistaTools"></div>
+        <div id="vistaStatus"></div>
+        <button data-do="exit3d" class="surface">
+          <i data-lucide="map"></i>Torna alla mappa 2D
+        </button>
+      </div>
+    </main>
+  </body>
+</html>

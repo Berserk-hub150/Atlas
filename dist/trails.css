@@ -1,0 +1,593 @@
+#rail [data-do="trek"] {
+  color: #00765c;
+}
+#rail [data-do="trek"].active {
+  color: #00634c;
+  background: #d9f4e9;
+}
+.dark #rail [data-do="trek"]:not(.active) {
+  color: #72dfba;
+}
+.outdoor {
+  --trail: #007459;
+  --mint: #e3f5ef;
+}
+.outdoor.dark {
+  --trail: #74e0bd;
+  --mint: #153f3d;
+}
+.outdoor #cats {
+  display: none;
+}
+.outdoor #search [data-do="directions"] {
+  color: var(--trail);
+}
+#trekControls {
+  display: flex;
+  position: absolute;
+  top: calc(var(--pad) + 6px);
+  left: calc(var(--panel) + var(--pad) + 15px);
+  right: 0;
+  gap: 8px;
+  overflow: auto;
+  padding: 3px 14px 12px 4px;
+  scrollbar-width: none;
+  z-index: 2;
+}
+#trekControls button {
+  flex: none;
+  padding: 0 14px;
+  height: 40px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 2px 6px #243c3433;
+  gap: 7px;
+}
+#trekControls button.on,
+.solid {
+  background: #00745a;
+  color: white;
+}
+#trekControls button:hover,
+.solid:hover {
+  filter: brightness(0.91);
+}
+#trekControls svg {
+  width: 17px;
+  height: 17px;
+}
+.trailHero {
+  background:
+    linear-gradient(180deg, #0b261409, #021c1aab 93%),
+    url(img/sibillini.jpg) center 46% / cover;
+  color: #fff;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  justify-content: end;
+  gap: 4px;
+  padding: 17px 20px;
+  height: 127px;
+  font-size: 13px;
+  font-weight: 520;
+}
+.trailHero h2,
+.detail h2 {
+  font-size: 27px;
+  line-height: 1.16;
+  letter-spacing: -0.8px;
+  margin: 0;
+  font-weight: 700;
+}
+.trailHero button {
+  position: absolute;
+  right: 13px;
+  top: 12px;
+  background: #fffe;
+  color: #1a2934;
+}
+.trailBody {
+  padding: 14px 17px 19px;
+}
+.trailTabs {
+  display: flex;
+  border-radius: 12px;
+  background: var(--soft);
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.trailTabs button {
+  flex: 1;
+  padding: 9px 4px;
+  color: var(--dim);
+  border-radius: 9px;
+  font-weight: 600;
+}
+.trailTabs .isOn {
+  color: var(--trail);
+  background: var(--paper);
+  box-shadow: 0 1px 4px #26453527;
+}
+.zones {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 1px 0 6px;
+  margin-bottom: 6px;
+  scrollbar-color: #8792aa55 transparent;
+}
+.zones button {
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  font-size: 13px;
+  height: 33px;
+  padding: 0 13px;
+  flex-shrink: 0;
+}
+.zones .isOn,
+.subtle {
+  background: var(--mint);
+  color: var(--trail);
+  border-color: transparent;
+}
+.subtle:hover {
+  background: var(--mint);
+  filter: brightness(0.95);
+}
+.hikeSearch {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 5px 7px 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--soft);
+  margin-bottom: 8px;
+}
+.hikeSearch input {
+  width: 100%;
+  font-size: 14px;
+}
+.hikeSearch svg {
+  width: 18px;
+  color: var(--dim);
+}
+.hikeSearch:focus-within {
+  outline: 2px solid var(--trail);
+}
+.between,
+.remote,
+.detailTop,
+.pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+}
+.import {
+  color: var(--trail);
+  font-size: 13px;
+  font-weight: 650;
+  gap: 6px;
+  padding: 7px 3px;
+  border-radius: 6px;
+}
+.import svg {
+  width: 16px;
+  height: 16px;
+}
+#trailFilters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px 0;
+  align-items: end;
+}
+.hiking label {
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 550;
+  display: grid;
+  gap: 4px;
+}
+.hiking select {
+  width: 100%;
+  font:
+    550 14px Inter,
+    sans-serif;
+  appearance: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23738695' stroke-width='2'/%3E%3C/svg%3E")
+    right 7px center/15px no-repeat;
+  border-radius: 9px;
+  padding: 10px 24px 10px 9px;
+}
+.remote {
+  align-items: flex-end;
+}
+.remote label,
+.remote button {
+  flex: 1;
+}
+.trailBody .count {
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  min-height: 32px;
+  margin: 9px 0 2px;
+}
+.trailBody .note,
+.trailBody #onlineState {
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--dim);
+}
+.trailRow {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  padding: 13px 0;
+  text-align: left;
+  gap: 11px;
+  border-bottom: 1px solid var(--line);
+}
+.trailRow > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.trailRow strong {
+  font-size: 15px;
+  letter-spacing: -0.24px;
+  line-height: 1.29;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.trailRow small {
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.trailRow div > b {
+  font-weight: 560;
+  font-size: 13px;
+  color: var(--trail);
+}
+.trailRow svg {
+  width: 17px;
+  color: var(--dim);
+}
+.trailKey,
+.trailDot b,
+.out-icon span {
+  background: var(--c);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 680;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+}
+.trailDot b,
+.out-icon span {
+  box-shadow: 0 1px 4px #15251c65;
+  border: 2px solid white;
+}
+.out-icon span {
+  width: 25px;
+  height: 25px;
+}
+.out-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+}
+.hiking .solid,
+.hiking .subtle,
+.source {
+  padding: 10px 12px;
+  min-height: 40px;
+  border-radius: 11px;
+  font-weight: 620;
+  font-size: 14px;
+}
+.solid:hover {
+  background: #006b52;
+}
+.full {
+  width: 100%;
+  margin: 7px 0;
+}
+.detailTop {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.detailTop .import {
+  padding: 8px 5px;
+  font-size: 14px;
+}
+.detail .kicker {
+  color: var(--trail);
+  font-size: 13px;
+  font-weight: 600;
+}
+.detail h2 {
+  font-size: 23px;
+  margin: 8px 0 16px;
+  overflow-wrap: anywhere;
+}
+.tripStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 13px 0;
+  background: var(--soft);
+  padding: 14px 3px;
+  border-radius: 13px;
+}
+.tripStats div {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+}
+.tripStats div + div {
+  border-left: 1px solid var(--line);
+}
+.tripStats small {
+  color: var(--dim);
+  font-size: 12px;
+}
+.tripStats b {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+.actionsT .solid,
+.actionsT .subtle {
+  flex: 1;
+}
+.actionsT svg {
+  width: 17px;
+  height: 17px;
+}
+.detail h3 {
+  padding: 16px 0 9px;
+  font-size: 17px;
+}
+.detail .warning {
+  background: #fff1d7;
+  color: #854115;
+  padding: 10px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.detail .pair {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  padding: 9px 0;
+  align-items: flex-start;
+}
+.pair span {
+  color: var(--dim);
+}
+.pair b {
+  text-align: right;
+  font-weight: 550;
+  max-width: 65%;
+  overflow-wrap: anywhere;
+}
+.plot {
+  height: 104px;
+  position: relative;
+  margin: 7px 0 11px;
+}
+.plot svg,
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.plot input {
+  cursor: crosshair;
+  opacity: 0;
+}
+.plot:focus-within {
+  outline: 1px dashed var(--trail);
+}
+.profileTxt {
+  font-size: 13px;
+  color: var(--trail);
+}
+.profileTxt b {
+  font-weight: 540;
+  color: var(--dim);
+}
+.source {
+  display: block;
+  color: var(--trail);
+  text-align: center;
+  margin: 10px;
+}
+@media (min-width: 761px) and (max-height: 640px) {
+  #rail {
+    gap: 4px;
+    padding: 7px;
+  }
+  #rail button {
+    min-height: 45px;
+  }
+  #rail .brand {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 760px) {
+  #trekControls {
+    left: 6px;
+    top: 67px;
+  }
+  #trekControls button {
+    height: 37px;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .trailHero {
+    height: 78px;
+    padding: 10px 18px;
+  }
+  .trailHero h2 {
+    font-size: 22px;
+  }
+  .trailBody {
+    padding: 10px 15px 24px;
+  }
+  #panel.hiking {
+    max-height: 48%;
+  }
+  #panel.hiking:focus-within:has(input[type="search"]:focus) {
+    max-height: 72%;
+  }
+  .trailTabs {
+    margin-bottom: 7px;
+  }
+  .zones {
+    margin-bottom: 0;
+  }
+  .hikeSearch {
+    margin-bottom: 2px;
+  }
+  .detailTop {
+    padding-block: 5px;
+  }
+  .trailBody .count {
+    margin-top: 0;
+  }
+  .trailBody #onlineState {
+    margin: 4px 0;
+  }
+  .outdoor #layers {
+    max-height: 38%;
+    overflow: auto;
+  }
+}
+
+#trailSheet {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 13mm;
+  }
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: white;
+    color: #192725;
+  }
+  body > *:not(#trailSheet) {
+    display: none !important;
+  }
+  #trailSheet {
+    display: block;
+    color: #162721;
+    font:
+      14px/1.5 Inter,
+      Arial,
+      sans-serif;
+    overflow-wrap: anywhere;
+  }
+  #trailSheet svg {
+    display: block;
+    width: 100%;
+    border: 1px solid #c1ccc8;
+    border-radius: 8px;
+    margin: 9px 0;
+  }
+  #trailSheet header {
+    letter-spacing: 0.08em;
+    font-weight: 650;
+    color: #007459;
+  }
+  #trailSheet h1 {
+    font-size: 24px;
+    line-height: 1.15;
+    margin: 10px 0;
+  }
+  #trailSheet p,
+  #trailSheet h3 {
+    margin: 8px 0;
+    padding: 0;
+  }
+  #trailSheet span {
+    float: right;
+  }
+  #trailSheet footer {
+    font-size: 11px;
+    margin-top: 16px;
+    border-top: 1px solid #637771;
+    padding-top: 10px;
+  }
+}
+@media (max-width: 390px) {
+  #rail button {
+    font-size: 10px;
+    flex: 1;
+    padding-inline: 0;
+  }
+  #rail .space ~ button {
+    width: 26px;
+  }
+}
+.tracking .gpsAction {
+  display: none;
+}
+#recorder {
+  position: absolute;
+  z-index: 4;
+  top: 88px;
+  left: calc(var(--panel) + var(--pad) + 18px);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 5px 5px 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+#recorder button {
+  background: #b12c26;
+  color: white;
+  border-radius: 20px;
+  padding: 8px 14px;
+}
+#gpsState:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: #d64843;
+  display: inline-block;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+@media (max-width: 760px) {
+  #recorder {
+    top: 116px;
+    left: 10px;
+  }
+}
