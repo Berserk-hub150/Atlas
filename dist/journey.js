@@ -206,7 +206,7 @@ const Journey = (() => {
       ico("mountain") +
       'Terreno 3D</button><button data-trip="follow">' +
       ico("locate-fixed") +
-      "Segui GPS</button></div>"
+      'Segui GPS</button><button data-explore>' + ico("globe-2") + "World</button></div>"
     );
   }
   function sampled(a) {

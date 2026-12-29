@@ -212,5 +212,5 @@ const Street = (() => {
     },
     true,
   );
-  return { close, pick };
+  return { close, pick, search };
 })();

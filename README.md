@@ -8,6 +8,40 @@ On Windows with Python 3 installed, double-click **Avvia-Atlas.cmd**. On Linux a
 
 For Docker, run `docker build -t atlas .` and then `docker run --rm -p 127.0.0.1:8080:80 atlas`. Open http://localhost:8080. You can also deploy the contents of dist to a static HTTPS host. Opening index.html directly via a file URL prevents browsers from loading the local map tiles.
 
+## Atlas World
+
+![Driving on Viale Ancona in Foligno, rendered locally by Atlas World](docs/world-foligno.png)
+
+Double-click **Avvia-World.cmd** on Windows with Python 3, or run `python3 start.py --world`. The shortcut opens `/#world` in driving mode on Viale Ancona in Foligno. From the regular app, choose **World** on the navigation rail, in a place card or on an itinerary. Use a recent browser with WebGL 2, workers and OffscreenCanvas. The regular map and the existing terrain viewer are independent of World.
+
+| Control | Action |
+| --- | --- |
+| WASD or arrow keys | Walk, drive, cycle, hike or fly. Hold forward while steering a vehicle. |
+| Drag the scene | Turn on foot or look around the vehicle |
+| Space | Brake |
+| C | Switch camera position |
+| R | Reposition on a nearby mapped road |
+| E / Q | Climb or descend in flight, step sideways on foot |
+| Sun icon | Day, sunset or night |
+| Sliders | Choose Foligno, Trevi, Spello or Florence, adjust detail, toggle simulated traffic, or open imagery |
+| Esc | Close options or return to Atlas |
+
+On touchscreens use the directional buttons and drag to look around. For automatic playback, open a route or trail, choose **World**, then **Luoghi e opzioni → Segui itinerario**. Moving manually interrupts playback. The route appears on the minimap. Playback follows the recorded line, including jumps between disconnected segments, and ignores obstacle collisions.
+
+### World data and limits
+
+Three.js r169 loads on demand. A dedicated worker decodes z14 vector tiles and draws land, water and roads. The renderer projects these onto a height grid from Terrarium, builds facades and roofs from mapped polygons, and places trees and lamps using a repeatable seed. The moving window holds up to 25 detailed cells or nine in light mode. More distant terrain uses coarser geometry. The projection is local to the player and recenters after 5 km. The map uses Web Mercator with a latitude limit near 85 degrees.
+
+The included z14 map samples cover the four starting areas. Exploring beyond the samples requires access to OpenFreeMap and the AWS elevation tiles. When a cell is missing, movement waits at its edge and Atlas retries. Missing elevation can produce flat terrain. Try **Leggero** on devices with limited graphics memory.
+
+The streets and footprints reflect the available map data. Road widths, lane markings, vegetation, building finishes, traffic and much of the skyline are illustrative. Bridges, tunnels, intersections and boundaries between tiles can contain gaps or overlaps. Manual movement checks buildings, trees, lamps and mapped water. Traffic is decorative and does not participate in collision detection. This is a visual exploration mode with simplified motion, unsuitable for navigation or road safety decisions.
+
+### Real imagery
+
+**Foto stradali Panoramax** returns to the map and requests nearby geotagged photos where available. **Rilievi 3D e satellite** opens a separate viewer. Choose a georeferenced 3D Tiles dataset you are authorized to display (HTTPS with CORS or same origin), or supply a restricted, read-only Cesium ion browser token for Google Photorealistic 3D Tiles or Sentinel-2 and Cesium World Terrain. These providers require access to the relevant assets, may charge for use and have their own coverage limits. Review [provider terms](https://cesium.com/learn/ion/content-usage-and-attribution-guide/) before use. No token ships with Atlas.
+
+Loading an external dataset fetches CesiumJS from jsDelivr and contacts the selected service for the viewed area. The viewer keeps the token in memory for the current session. Closing the viewer removes the frame. The simulator does not download assets from the imagery viewer.
+
 ## Try it
 
 - Use the city guide, select a pin or right-click a point. On a touch screen, dismiss the panel before tapping a coordinate.
@@ -18,13 +52,13 @@ For Docker, run `docker build -t atlas .` and then `docker run --rm -p 127.0.0.1
 
 ## Architecture and data
 
-The readable JavaScript, CSS and HTML in dist are the application source. No package installation, API key or compilation is required. Leaflet 1.9.4 manages the 2D viewport. The custom canvas layer in cartography.js renders OpenMapTiles vector features, avoids label collisions and indexes nearby places. The decoder bundle combines @mapbox/vector-tile 2 and pbf 4. MapLibre GL JS 5.15.0 handles 3D. Interface icons are Lucide 0.468.0 and text is Inter.
+The readable JavaScript, CSS and HTML in dist are the application source. The basic map and simulated world require no package installation, API key or compilation. Leaflet 1.9.4 manages the 2D viewport. The custom canvas layer in cartography.js renders OpenMapTiles vector features, avoids label collisions and indexes nearby places. The decoder bundle combines @mapbox/vector-tile 2 and pbf 4. MapLibre GL JS 5.15.0 handles 3D. Interface icons are Lucide 0.468.0 and text is Inter.
 
 The project includes 20 z14 OpenFreeMap tiles around Florence, 30 z9–10 OpenFreeMap tiles around Mont Blanc, 36 z12–13 tiles and 20 z12 Terrarium elevation tiles around Trevi, and three example Valhalla responses. They are snapshots, and the rest of the world needs a connection. Map data © OpenStreetMap contributors under ODbL 1.0, via OpenFreeMap and © OpenMapTiles. See https://www.openstreetmap.org/copyright and dist/credits.html for provenance, photo licenses and third-party notices. The map and photo assets retain their own licenses. The MIT license covers original application code only.
 
 Search text and approximate map center go to photon.komoot.io. Coordinates for live directions go to valhalla1.openstreetmap.de. Map tiles and 3D styles come from tiles.openfreemap.org. Bookmarks, the last 30 viewed locations and the theme use browser storage. No Atlas account or analytics service is required. For large public deployments, review service policies and replace demo services with appropriate hosted or self-managed endpoints. The server provided here serves static files only.
 
-Route times do not include live traffic. Routing can snap to a nearby accessible road. Check local restrictions, trail conditions and signs. This version does not provide in-motion guidance, live traffic, street-level imagery or community reviews.
+Route times do not include live traffic. Routing can snap to a nearby accessible road. Check local restrictions, trail conditions and signs. This version does not provide in-motion guidance, live traffic or community reviews.
 
 ## Development checks
 

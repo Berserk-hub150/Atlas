@@ -1,0 +1,475 @@
+#rail [data-explore] {
+  color: var(--blue);
+}
+#aw {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  color: #fff;
+  background: linear-gradient(#7eafdd, #def0fb 53%, #adc68a);
+  user-select: none;
+  --edge: clamp(12px, 2vw, 32px);
+  --glass: rgba(13, 25, 42, 0.86);
+  --accent: #56dfcc;
+  font-size: 14px;
+}
+#aw::backdrop {
+  background: #102438;
+}
+#aw .aw-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#aw .aw-view:active {
+  cursor: grabbing;
+}
+.aw-glass,
+.aw-touch button,
+.aw-real > button {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 6px 24px #13233324,
+    inset 0 0 0 1px #fff2;
+  border-radius: 18px;
+}
+.aw-header {
+  position: absolute;
+  inset: var(--edge) var(--edge) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+.aw-header > * {
+  pointer-events: auto;
+}
+.aw-place,
+.aw-modes,
+.aw-tools,
+.aw-hints,
+.aw-options header,
+.aw-options label {
+  display: flex;
+  align-items: center;
+}
+.aw-place {
+  gap: 12px;
+  padding: 12px 17px 12px 12px;
+  max-width: min(28vw, 360px);
+  height: 64px;
+}
+.aw-place > div {
+  min-width: 0;
+}
+.aw-place strong,
+.aw-place small {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.aw-place strong {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+#aw-coords {
+  font-size: 11px;
+  color: #c4d2df;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.aw-emblem {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #225fec;
+}
+.aw-emblem svg {
+  width: 24px;
+  height: 24px;
+}
+.aw-tools,
+.aw-modes {
+  padding: 5px;
+  gap: 2px;
+}
+#aw button {
+  color: white;
+  min-width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  font-size: 13px;
+  touch-action: none;
+}
+#aw button:hover {
+  background: #ffffff24;
+}
+#aw button[aria-pressed="true"],
+#aw .aw-touch button:active {
+  background: var(--accent);
+  color: #082537;
+}
+#aw .aw-modes button {
+  height: 54px;
+  min-width: 72px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+}
+.aw-options {
+  position: absolute;
+  top: calc(var(--edge) + 70px);
+  right: var(--edge);
+  width: min(330px, 94%);
+  max-height: calc(100% - var(--edge) - 109px);
+  overflow: auto;
+  z-index: 6;
+  padding: 13px 15px 16px;
+  line-height: 1.55;
+}
+.aw-options header,
+.aw-options label {
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 9px;
+}
+.aw-options label {
+  margin: 8px 0;
+}
+.aw-options header b {
+  font-size: 18px;
+}
+.aw-options hr {
+  border: 0;
+  border-top: 1px solid #fff3;
+  margin: 14px 0;
+}
+.aw-options p {
+  font-size: 12px;
+  color: #dfe9f3;
+  margin: 6px 0;
+}
+#aw .aw-options > button {
+  justify-content: start;
+  padding: 0 9px;
+  width: 100%;
+  margin-top: 5px;
+  background: #fff1;
+  gap: 12px;
+}
+#aw .aw-options > button:hover {
+  background: #fff3;
+}
+.aw-options select {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 4px;
+  max-width: 70%;
+  color: #0f2030;
+  background: #eff5fc;
+  font: inherit;
+  font-size: 13px;
+}
+.aw-options input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.aw-notice,
+.aw-hints {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 11px 16px;
+  font-size: 13px;
+}
+.aw-notice {
+  top: calc(var(--edge) + 79px);
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+  pointer-events: none;
+}
+.aw-hints {
+  bottom: 42px;
+  gap: 10px;
+  font-size: 12px;
+}
+.aw-hints span {
+  padding: 4px 7px;
+  background: #fff2;
+  font-weight: 650;
+  border-radius: 6px;
+}
+.aw-radar,
+.aw-meter {
+  position: absolute;
+  bottom: 40px;
+  pointer-events: none;
+}
+.aw-radar {
+  left: var(--edge);
+  width: clamp(135px, 15vw, 202px);
+  aspect-ratio: 1;
+  border: 4px solid #ffffffdf;
+  border-radius: 50%;
+  box-shadow: 0 2px 22px #14233655;
+  overflow: hidden;
+  background: #142437;
+}
+.aw-radar canvas {
+  width: 100%;
+  height: 100%;
+}
+.aw-radar i {
+  font-style: normal;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 1px 5px #000;
+}
+.aw-meter {
+  right: var(--edge);
+  min-width: 154px;
+  padding: 12px 17px 15px;
+  font-variant-numeric: tabular-nums;
+}
+.aw-meter strong {
+  font-size: 42px;
+  font-weight: 650;
+  letter-spacing: -2px;
+  margin-right: 8px;
+}
+.aw-meter small,
+#aw-alt {
+  font-size: 12px;
+  color: #d9e8ef;
+}
+.aw-track {
+  width: 100%;
+  height: 4px;
+  background: #fff3;
+  border-radius: 4px;
+  margin: 4px 0 10px;
+}
+.aw-track i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.aw-credit {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #101b28ba;
+  font-size: 10px;
+  padding: 5px 9px;
+  border-radius: 9px 0 0;
+}
+.aw-credit a {
+  text-decoration: none;
+}
+.aw-touch {
+  display: none;
+}
+.aw-real {
+  position: absolute;
+  inset: 0;
+  background: #132434;
+  z-index: 10;
+}
+.aw-real iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#aw .aw-real > button {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 0 12px;
+  background: #142537;
+}
+@media (min-width: 761px) and (max-height: 750px) {
+  #rail {
+    gap: 4px;
+    overflow: auto;
+  }
+  #rail button {
+    min-height: 51px;
+  }
+}
+@media (max-width: 760px) {
+  #rail button[data-explore] {
+    min-width: 0;
+  }
+  #rail .space ~ button {
+    width: 26px;
+  }
+  #rail button {
+    font-size: 10px;
+  }
+}
+@media (max-width: 940px) {
+  #aw .aw-modes button {
+    min-width: 52px;
+  }
+  .aw-hints {
+    display: none;
+  }
+  .aw-place {
+    padding: 12px;
+    gap: 7px;
+  }
+  .aw-emblem {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .aw-place {
+    max-width: calc(100% - 176px);
+    height: 50px;
+  }
+  .aw-place strong {
+    font-size: 13px;
+  }
+  .aw-modes {
+    position: absolute;
+    top: 59px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #aw .aw-modes button {
+    height: 46px;
+    min-width: 56px;
+    font-size: 10px;
+  }
+  #aw .aw-tools button {
+    min-width: 36px;
+    height: 40px;
+  }
+  .aw-notice {
+    top: 136px;
+    width: max-content;
+    font-size: 12px;
+  }
+  .aw-radar {
+    width: 106px;
+  }
+  .aw-meter {
+    min-width: 112px;
+    padding: 8px 12px;
+  }
+  .aw-meter strong {
+    font-size: 27px;
+  }
+  .aw-credit {
+    font-size: 9px;
+  }
+  .aw-options {
+    top: 70px;
+    max-height: calc(100% - 95px);
+  }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .aw-hints {
+    display: none;
+  }
+  .aw-touch {
+    position: absolute;
+    display: flex;
+    justify-content: space-between;
+    left: var(--edge);
+    right: var(--edge);
+    bottom: calc(38px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .aw-touch div {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  #aw .aw-touch button {
+    width: clamp(42px, 13vw, 60px);
+    height: 58px;
+  }
+  .aw-meter,
+  .aw-radar {
+    bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 520px) {
+  .aw-radar {
+    width: 82px;
+  }
+  .aw-meter {
+    padding: 6px 10px;
+    min-width: 110px;
+  }
+  .aw-track,
+  .aw-hints,
+  .aw-modes span {
+    display: none;
+  }
+  .aw-meter strong {
+    font-size: 21px;
+  }
+  #aw .aw-modes button {
+    height: 36px;
+    min-width: 38px;
+  }
+  .aw-place {
+    height: 48px;
+  }
+  .aw-notice {
+    top: 70px;
+  }
+  .aw-modes {
+    top: 0;
+  }
+  .aw-header {
+    gap: 5px;
+  }
+  .aw-place {
+    max-width: 26vw;
+  }
+  #aw .aw-tools button {
+    min-width: 32px;
+  }
+  .aw-options {
+    top: 61px;
+    max-height: calc(100% - 76px);
+  }
+}
+@media (max-height: 520px) and (max-width: 680px) {
+  .aw-place {
+    display: none;
+  }
+  .aw-header {
+    justify-content: flex-end;
+  }
+  .aw-modes {
+    left: 0;
+    transform: none;
+  }
+}

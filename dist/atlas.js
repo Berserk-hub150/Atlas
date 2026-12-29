@@ -255,7 +255,7 @@ function choose(p) {
     '<button class="coords" data-do="copy">' +
     ico("copy") +
     key(p).replace(",", ", ") +
-    '</button><button class="more" style="margin:18px 0 0;width:100%" data-do="from">Parti da qui</button></div>';
+    '</button><button class="more" style="margin:18px 0 0;width:100%" data-do="from">Parti da qui</button><button class="more" style="margin-top:8px;width:100%" data-explore>Esplora in Atlas World</button></div>';
   L.marker(coords(p), {
     icon: L.divIcon({
       className: "",

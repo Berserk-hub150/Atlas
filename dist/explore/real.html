@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlas World · Immagini reali</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      background: radial-gradient(ellipse at 70% 25%, #244563, #0e1b2b 75%);
+      color: #eaf1fa;
+      margin: 0;
+    }
+    main {
+      max-width: 510px;
+      margin: auto;
+      padding: 72px 22px 24px;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 6px 0;
+    }
+    p {
+      color: #c7d7e6;
+    }
+    label,
+    select,
+    input {
+      display: block;
+      width: 100%;
+    }
+    select,
+    input,
+    button {
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      margin: 7px 0 16px;
+    }
+    button {
+      background: #56dfcc;
+      color: #102537;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    small {
+      display: block;
+      color: #bbcde1;
+    }
+    a {
+      color: #85eee0;
+    }
+    #viewer {
+      position: fixed;
+      inset: 0;
+    }
+    #message {
+      position: fixed;
+      top: 66px;
+      left: 14px;
+      max-width: 80%;
+      background: #10243eeb;
+      padding: 10px;
+      border-radius: 9px;
+    }
+    #message:empty {
+      display: none;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <div id="viewer" hidden></div>
+  <main>
+    <h1>Immagini reali</h1>
+    <p id="location"></p>
+    <p>
+      Esplora Google Photorealistic 3D Tiles, un rilievo fotogrammetrico o
+      immagini satellitari in un visore separato. Dettaglio e disponibilità
+      dipendono dalla zona e dal fornitore.
+    </p>
+    <form>
+      <label
+        >Sorgente<select id="type">
+          <option value="photo">Google 3D · Cesium ion</option>
+          <option value="sat">Sentinel-2 · Cesium ion</option>
+          <option value="custom">Rilievo personale · 3D Tiles</option>
+        </select></label
+      >
+      <label id="key"
+        >Token pubblico Cesium ion<input
+          type="password"
+          id="token"
+          autocomplete="off"
+          placeholder="Token di sola lettura"
+      /></label>
+      <label id="src" hidden
+        >Indirizzo del rilievo<input
+          id="url"
+          type="url"
+          placeholder="https://…/tileset.json"
+      /></label>
+      <small id="help"
+        >Usa un token pubblico limitato al sito e ai dati necessari. Il token
+        resta nella pagina fino alla chiusura del visore. Verifica le
+        <a
+          href="https://cesium.com/learn/ion/content-usage-and-attribution-guide/"
+          target="_blank"
+          rel="noopener"
+          >condizioni e le quote del servizio</a
+        >.</small
+      >
+      <p>
+        Aprendo il visore carichi CesiumJS da jsDelivr e richiedi i dati
+        dell’area alla sorgente scelta. Potrebbero essere applicati costi dal
+        fornitore.
+      </p>
+      <button>Apri visore</button>
+      <small role="alert"></small>
+    </form>
+  </main>
+  <div id="message" role="status"></div>
+  <script src="real.js"></script>
+</html>

@@ -5,7 +5,7 @@ const Terrain = (() => {
     let key = z + "/" + x + "/" + y;
     if (cache.has(key)) return cache.get(key);
     const task = fetch(
-      z === 12 && x >= 2191 && x <= 2195 && y >= 1505 && y <= 1508
+      z === 12 && ((x >= 2191 && x <= 2195 && y >= 1505 && y <= 1508) || (x >= 2175 && x <= 2176 && y >= 1492 && y <= 1493))
         ? "dem/" + x + "-" + y + ".png"
         : "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/" +
             key +
