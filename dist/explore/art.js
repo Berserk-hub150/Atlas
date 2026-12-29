@@ -1,4 +1,5 @@
 import * as T from "../vendor/three.module.js";
+import { surface, streetMaterial, masonry, foliage } from "./materials.js";
 function texture(w, h, draw) {
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -138,6 +139,70 @@ function buildings(cell, shared, height) {
           const y = t ? top : bottom;
           (seed % 3 === 0 ? urban : walls).vertex(px, y, pz, s, t, tint);
         }
+        // Recessed shopfronts and sun shades follow the local wall normal.
+        // Keep decorative geometry bounded on complex city blocks.
+        if (
+          len > 9 &&
+          len < 85 &&
+          n >= 2 &&
+          !min &&
+          ring === rings[0] &&
+          seed % 4 !== 1
+        ) {
+          const X = (u - x) / len,
+            Z = (v - z) / len;
+          const row = (top - bottom) / n;
+          const quad = (s, t, y0, y1, d0, d1, col) => {
+            for (const [along, y, out] of [
+              [s, y0, d0],
+              [t, y0, d0],
+              [t, y1, d1],
+              [s, y0, d0],
+              [t, y1, d1],
+              [s, y1, d1],
+            ])
+              flat.vertex(
+                x + X * along + Z * out,
+                y,
+                z + Z * along - X * out,
+                0,
+                0,
+                col,
+              );
+          };
+          const awning = ["#3b6457", "#ae573f", "#b88b4b", "#575e69"][seed % 4];
+          // On sloped streets the lowest footprint corner can sit well
+          // below the sidewalk. Keep all projections above head height.
+          const clearance = Math.max(...samples) + 2.65;
+          const s = 0.45,
+            t = len - 0.45,
+            y = Math.max(clearance, bottom + row * 0.91);
+          quad(s, t, y, y + 0.16, 0.93, 0.01, awning);
+          quad(s, t, y - 0.21, y, 0.93, 0.93, awning);
+          quad(s, t, y - 0.24, y - 0.19, 0.94, 0.94, "#fff4d8");
+          const mid = len / 2;
+          quad(mid - 0.94, mid + 0.94, bottom, y - 0.27, 0.17, 0.17, "#ebe1ce");
+          for (const d of [-0.84, 0.045])
+            quad(
+              mid + d,
+              mid + d + 0.8,
+              bottom + 0.2,
+              y - 0.37,
+              0.19,
+              0.19,
+              "#2e464d",
+            );
+          if (n >= 3 && seed % 2 === 0) {
+            for (let f = 1; f < Math.min(n, 6); f++) {
+              const ly = bottom + f * row + 0.11;
+              if (ly < clearance + 0.2) continue;
+              quad(s, t, ly, ly, 0.05, 0.89, "#ead4bd");
+              quad(s, t, ly - 0.15, ly, 0.89, 0.89, "#bca28f");
+              quad(s, t, ly, ly + 0.78, 0.87, 0.87, "#dfcdb1");
+              quad(s, t, ly + 0.76, ly + 0.82, 0.89, 0.89, "#413e39");
+            }
+          }
+        }
         // Stone skirting and projecting cornice
         const dx = ((v - z) / (len || 1)) * 0.12,
           dz = ((x - u) / (len || 1)) * 0.12;
@@ -248,7 +313,14 @@ function plants(cell, shared, height) {
     cell.group.add(m);
   }
   const { trees, lamps } = cell;
-  const colors = ["#456a30", "#617e33", "#304f29", "#7a913d", "#53773b"];
+  const colors = ["#5d883e", "#779444", "#477037", "#95a448", "#70984a"];
+  instances(trees, shared.branches, shared.canopy, ([, , h, t]) => [
+    h * (t < 0.22 ? 0.185 : 0.45),
+    h * 0.55,
+    h * (t < 0.22 ? 0.185 : 0.45),
+    h * 0.63,
+    colors[Math.floor(t * 5)],
+  ]);
   instances(trees, shared.pole, shared.leaf, ([, , h]) => [
     0.033 * h,
     h * 0.64,
@@ -256,20 +328,15 @@ function plants(cell, shared, height) {
     h * 0.3,
     "#654633",
   ]);
-  instances(trees, shared.crown, shared.leaf, ([, , h, t]) => [
-    h * (t < 0.22 ? 0.095 : 0.33),
-    h * 0.37,
-    h * (t < 0.22 ? 0.095 : 0.31),
-    h * 0.72,
+  // Offset a smaller second cluster to cover the trunk base of the
+  // canopy without a solid, faceted core showing through the leaves.
+  instances(trees, shared.branches, shared.canopy, ([, , h, t]) => [
+    h * (t < 0.22 ? 0.14 : 0.32),
+    h * 0.39,
+    h * (t < 0.22 ? 0.14 : 0.32),
+    h * 0.49,
     colors[Math.floor(t * 5)],
-  ]);
-  instances(trees, shared.crown, shared.leaf, ([, , h, t]) => [
-    h * (t < 0.22 ? 0.075 : 0.21),
-    h * 0.27,
-    h * (t < 0.22 ? 0.075 : 0.21),
-    h * 0.55,
-    colors[Math.floor(t * 5)],
-    h * 0.09,
+    h * (t - 0.5) * 0.24,
   ]);
   instances(lamps, shared.pole, shared.leaf, () => [
     0.14,
@@ -304,14 +371,22 @@ export function dispose(group, keep = new Set()) {
 export function resources() {
   const mat = (map) =>
     new T.MeshLambertMaterial({ map, side: T.DoubleSide, vertexColors: true });
+  const stone = surface("grey_plaster_02.webp");
   return {
-    urban: mat(texture(256, 256, (c) => facade(c, true))),
-    wall: mat(texture(256, 256, facade)),
+    ...foliage(texture),
+    stone,
+    asphalt: surface("asphalt_02.webp"),
+    grass: surface("grass_ground.webp"),
+    urban: masonry(
+      texture(256, 256, (c) => facade(c, true)),
+      stone,
+    ),
+    wall: masonry(texture(256, 256, facade), stone),
     roof: mat(texture(128, 128, roof)),
     plain: mat(null),
     leaf: new T.MeshLambertMaterial({ flatShading: true }),
     light: new T.MeshBasicMaterial(),
-    crown: new T.IcosahedronGeometry(1, 1),
+
     pole: new T.CylinderGeometry(0.4, 0.6, 1, 6),
     bulb: new T.BoxGeometry(),
   };
@@ -347,16 +422,7 @@ export function renderCell(cell, shared) {
   // ImageBitmap ignores UNPACK_FLIP_Y_WEBGL.
   tex.repeat.y = -1;
   tex.offset.y = 1;
-  const material = new T.MeshLambertMaterial({ map: tex });
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
- vec2 grain=floor(vMapUv*8192.);
- diffuseColor.rgb*=0.92+0.16*fract(52.982*fract(dot(grain,vec2(.06711,.005837))));
- `,
-    );
-  };
+  const material = streetMaterial(tex, shared, cell);
   const land = new T.Mesh(geo, material);
   land.receiveShadow = true;
   group.add(land);
@@ -367,6 +433,28 @@ export function renderCell(cell, shared) {
     const length = Math.hypot(u - x, v - z),
       dx = (u - x) / length,
       dz = (v - z) / length;
+    // A zebra crossing on long urban approaches. Sample each stripe
+    // against the same surface used by the tyres and driving camera.
+    if (w <= 9 && length > 52 && cell.buildings.length) {
+      for (let t = -w / 2 + 0.77; t < w / 2 - 0.6; t += 0.95) {
+        const d = length * (dx > 0 ? 0.63 : 0.32),
+          a = x + d * dx - t * dz,
+          b = z + d * dz + t * dx;
+        if (a < 0 || b < 0 || a >= size || b >= size) continue;
+        for (const [s, k] of [
+          [0, -0.235],
+          [0, 0.235],
+          [3, 0.235],
+          [0, -0.235],
+          [3, 0.235],
+          [3, -0.235],
+        ]) {
+          const i = a + dx * s - dz * k,
+            j = b + dz * s + dx * k;
+          markings.vertex(i, height(i, j) + 0.052, j, 0, 0, "#e1ddcc");
+        }
+      }
+    }
     for (let d = 1; d + 2.5 < length; d += 7.5) {
       const a = x + d * dx,
         b = z + d * dz;
@@ -390,7 +478,7 @@ export function renderCell(cell, shared) {
   plants(cell, shared, height);
   return group;
 }
-export function vehicle(paint = "#c82c24", simple = false) {
+export function vehicle(paint = "#b71d16", simple = false, environment) {
   const car = new T.Group(),
     wheels = [];
   function box(x, y, z, w, h, d, c, metal = 0.12) {
@@ -453,16 +541,26 @@ export function vehicle(paint = "#c82c24", simple = false) {
       roughness: 0.32,
       flatShading: true,
     });
-    if (color === "#193147")
+    if (environment) {
+      surface.roughness = 0.21;
       surface.onBeforeCompile = (shader) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          "#include <opaque_fragment>",
-          `vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
- float sky=smoothstep(.0,.32,reflected.y);
- outgoingLight+=mix(vec3(.025,.034,.036),vec3(.18,.28,.39),sky)*.59;
- #include <opaque_fragment>`,
-        );
+        shader.uniforms.panorama = environment.photograph;
+        shader.uniforms.skyPower = environment.exposure;
+        shader.uniforms.coat = { value: color === "#193147" ? 0.52 : 0.16 };
+        shader.fragmentShader =
+          "uniform sampler2D panorama; uniform float skyPower,coat;\n" +
+          shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `
+          vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+          vec2 uv=vec2(atan(ray.z,ray.x)/6.2831853+.665,asin(clamp(ray.y,-1.,1.))/3.14159265+.54);
+          vec3 refl=texture2D(panorama,uv).rgb;
+          float fresnel=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);
+          outgoingLight += (coat+.4*fresnel)*skyPower*mix(vec3(.033,.039,.049),refl,smoothstep(.03,.38,ray.y));
+          #include <opaque_fragment>`,
+          );
       };
+    }
     const m = new T.Mesh(g, surface);
     m.castShadow = true;
     car.add(m);
@@ -473,7 +571,9 @@ export function vehicle(paint = "#c82c24", simple = false) {
       [-1.85, 0.18, 0.94, 0.68, 0.85],
       [-0.85, 0.18, 0.94, 0.76, 0.85],
       [1.3, 0.19, 0.96, 0.8, 0.86],
-      [2.12, 0.24, 0.89, 0.73, 0.81],
+      [1.87, 0.17, 0.97, 0.85, 0.86],
+      [2.05, 0.2, 0.947, 0.795, 0.83],
+      [2.13, 0.24, 0.87, 0.71, 0.75],
     ],
     paint,
     0.31,
@@ -481,14 +581,38 @@ export function vehicle(paint = "#c82c24", simple = false) {
   shell(
     [
       [-1.12, 0.87, 0.82, 0.05, 0.79],
-      [-0.42, 0.88, 0.82, 0.51, 0.68],
-      [0.77, 0.89, 0.83, 0.5, 0.68],
+      [-0.49, 0.88, 0.82, 0.46, 0.66],
+      [-0.26, 0.88, 0.82, 0.51, 0.68],
+      [0.62, 0.89, 0.83, 0.5, 0.675],
+      [0.81, 0.9, 0.823, 0.45, 0.655],
+      [1.32, 0.91, 0.816, 0.26, 0.702],
       [1.64, 0.92, 0.8, 0.06, 0.75],
     ],
     "#193147",
     0.24,
   );
-  box(0, 1.39, 0.18, 1.38, 0.058, 1.22, paint);
+  shell(
+    [
+      [-0.48, 1.323, 0.664, 0.033, 0.625],
+      [-0.27, 1.35, 0.692, 0.062, 0.64],
+      [0.58, 1.354, 0.69, 0.059, 0.645],
+      [0.82, 1.321, 0.66, 0.032, 0.615],
+    ],
+    paint,
+    0.29,
+  );
+  if (!simple) {
+    box(0, 0.993, 2.035, 1.82, 0.038, 0.17, "#14171e");
+    box(0, 0.78, 2.134, 1.69, 0.16, 0.037, "#260e12");
+    box(0, 0.39, 2.139, 1.69, 0.033, 0.045, "#13171a");
+    box(0, 0.805, 2.16, 1.56, 0.022, 0.03, "#ff4a38").material.emissive.setHex(
+      0xa30903,
+    );
+    for (let i = -3; i <= 3; i++)
+      box(i * 0.13, 0.245, 2.15, 0.027, 0.145, 0.105, "#0f1012");
+    for (let i = 0; i < 6; i++)
+      box(0, 1.19 + i * 0.026, 1.28 - i * 0.069, 1.31, 0.006, 0.02, "#29333a");
+  }
   box(0, 0.975, 2.035, 1.71, 0.045, 0.18, paint);
   box(0, 0.29, 2.12, 1.71, 0.19, 0.07, "#20272d");
   const plate = box(0, 0.61, 2.135, 0.54, 0.15, 0.035, "#ffffff");
@@ -505,14 +629,38 @@ export function vehicle(paint = "#c82c24", simple = false) {
   });
   box(0, 0.804, 2.13, 1.6, 0.074, 0.04, "#441215");
   for (const s of [-1, 1]) {
-    const stop = box(s * 0.6, 0.8, 2.15, 0.47, 0.12, 0.045, "#ff3030");
+    const stop = box(s * 0.608, 0.826, 2.17, 0.42, 0.052, 0.04, "#ff3030");
     stop.material.emissive.setHex(0xec1808);
     stop.userData.stop = true;
     box(s * 0.58, 0.64, -2.16, 0.41, 0.13, 0.04, "#e5ffff");
     if (!simple) {
       box(s * 0.93, 0.99, -0.67, 0.24, 0.12, 0.18, paint);
       box(s * 0.813, 1.09, 0.22, 0.046, 0.42, 0.09, "#263039");
-      box(s * 0.63, 0.26, 2.17, 0.23, 0.09, 0.07, "#bbbbbe");
+      box(
+        s * 0.735,
+        0.765,
+        2.176,
+        0.168,
+        0.026,
+        0.034,
+        "#ff3043",
+      ).material.emissive.setHex(0xb40000);
+      box(s * 0.707, 0.433, 2.15, 0.188, 0.032, 0.024, "#aa1911");
+      const pillar = box(s * 0.717, 1.17, 1.242, 0.077, 0.055, 0.972, paint);
+      pillar.rotation.x = 0.417;
+      pillar.rotation.y = s * 0.093;
+      for (const [r, d, col] of [
+        [0.084, 0.13, "#bfc2c6"],
+        [0.064, 0.14, "#121518"],
+      ]) {
+        const pipe = new T.Mesh(
+          new T.CylinderGeometry(r, r, d, 24),
+          new T.MeshStandardMaterial({ color: col }),
+        );
+        pipe.position.set(s * 0.63, 0.27, 2.148);
+        pipe.rotation.x = Math.PI / 2;
+        car.add(pipe);
+      }
     }
     for (const z of [-1.34, 1.34]) {
       const wheel = new T.Group();
@@ -570,6 +718,8 @@ export function sky() {
       side: T.BackSide,
       depthWrite: false,
       uniforms: {
+        photograph: { value: surface("sky.webp", true) },
+        exposure: { value: 1 },
         top: { value: new T.Color() },
         horizon: { value: new T.Color() },
         sun: { value: new T.Vector3() },
@@ -577,7 +727,7 @@ export function sky() {
       },
       vertexShader:
         "varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec3 dir;uniform vec3 sun;uniform vec3 top,horizon,light;
+      fragmentShader: `uniform sampler2D photograph;uniform float exposure;varying vec3 dir;uniform vec3 sun;uniform vec3 top,horizon,light;
  float rnd(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  float noise(vec2 p){vec2 f=fract(p);p=floor(p);f=f*f*(3.-2.*f);return mix(mix(rnd(p),rnd(p+vec2(1,0)),f.x),mix(rnd(p+vec2(0,1)),rnd(p+vec2(1,1)),f.x),f.y);}
  void main(){vec3 v=normalize(dir);float y=max(v.y,0.);
@@ -585,6 +735,9 @@ export function sky() {
  float n=noise(p)*.54+noise(p*2.)*.26+noise(p*4.)*.14+noise(p*8.)*.06;
  col=mix(col,horizon*1.14,smoothstep(.48,.75,n)*smoothstep(.01,.3,y)*.75);
  float s=max(0.,dot(v,sun));col+=light*(.32*pow(s,14.)+.8*pow(s,380.)+smoothstep(.99965,.99987,s));
+ vec2 photoUV=vec2(atan(v.z,v.x)/6.2831853+.665,asin(clamp(v.y,-1.,1.))/3.14159265+.54);
+ vec3 photo=texture2D(photograph,photoUV).rgb;
+ col=mix(col,photo*vec3(.99,1.,1.03)*exposure,.91*smoothstep(-.04,.1,v.y)*min(1.,exposure*2.));
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`,

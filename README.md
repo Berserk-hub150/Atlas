@@ -38,9 +38,30 @@ The streets and footprints reflect the available map data. Road widths, lane mar
 
 ### Real imagery
 
-**Foto stradali Panoramax** returns to the map and requests nearby geotagged photos where available. **Rilievi 3D e satellite** opens a separate viewer. Choose a georeferenced 3D Tiles dataset you are authorized to display (HTTPS with CORS or same origin), or supply a restricted, read-only Cesium ion browser token for Google Photorealistic 3D Tiles or Sentinel-2 and Cesium World Terrain. These providers require access to the relevant assets, may charge for use and have their own coverage limits. Review [provider terms](https://cesium.com/learn/ion/content-usage-and-attribution-guide/) before use. No token ships with Atlas.
+Open **Luoghi e opzioni → Immagini reali**. The first three examples below work without an account or API token.
 
-Loading an external dataset fetches CesiumJS from jsDelivr and contacts the selected service for the viewed area. The viewer keeps the token in memory for the current session. Closing the viewer removes the frame. The simulator does not download assets from the imagery viewer.
+| View | What you can explore |
+| --- | --- |
+| **Satellite 3D** | Fly over the 2016 Sentinel-2 mosaic draped over terrain. Zoom with the wheel or Q/E. Select Auto or A piedi to leave the satellite view. |
+| **Foligno · 7 foto reali** | Step through seven geotagged street photographs with the arrows. **Esplora qui** opens the simulated world at the selected coordinates and recorded heading. The first photo is about 575 m from the driving start. |
+| **Rilievi 3D e altri dati → Strasburgo 3D** | Choose **Apri visore** to stream a 2022 aerial survey of Strasbourg, France. Drag to move, scroll to zoom, Ctrl-drag to tilt. **Ritorna al centro** restores the cathedral view. **World** returns to the simulation. |
+| **Foto stradali Panoramax** | Return to the map and request street photographs close to your current position where available. |
+
+![Strasbourg aerial mesh streamed in the Atlas viewer](docs/world-strasbourg.jpg)
+
+Ville et Eurométropole de Strasbourg - Données produites avec le soutien du FEDER et de DataGrandEst · [2022 survey](https://data.strasbourg.eu/explore/dataset/pm3d_2022/information/). This survey covers Strasbourg. It cannot supply the actual buildings or textures of Viale Ancona. The survey viewer has a free camera. Driving uses the simulated streets.
+
+[Satellite view over Foligno](docs/world-satellite.jpg) · [Street photo viewer](docs/world-street.jpg) · [Night walk in the simulation](docs/world-night.jpg)
+
+The underlying EOX tiles and the seven photographs are included for the Umbrian samples. Satellite mode requests missing imagery from tiles.maps.eox.at outside this area. Satellite pixels describe the landscape at a regional scale. The surface may flatten where elevation data are missing. Materials use local asphalt, grass, plaster and sky textures, with an original vehicle model, sky reflections, headlights, lit windows, awnings and instanced trees.
+
+Other viewer options accept a georeferenced 3D Tiles dataset you are authorized to display (HTTPS with CORS or same origin), or a restricted read-only Cesium ion browser token for Google Photorealistic 3D Tiles or Sentinel-2 and Cesium World Terrain. These providers require access to the relevant assets, may charge for use and have their own coverage limits. Review [provider terms](https://cesium.com/learn/ion/content-usage-and-attribution-guide/) before use. No token ships with Atlas.
+
+Loading a 3D survey fetches CesiumJS from jsDelivr and contacts the selected service for the viewed area. The viewer keeps any token in memory for the current session. Closing the viewer removes the frame.
+
+- [EOxCloudless](https://cloudless.eox.at/) by [EOX IT Services GmbH](https://eox.at/) (Contains modified Copernicus Sentinel data 2016), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The viewer composites tiles on the elevation grid.
+- [Robot8A on Panoramax](https://api.panoramax.xyz/api/collections/d96041ef-cf34-4579-9698-30472fbeaa72), 8 October 2023, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Unmodified SD photographs with original links in the gallery. The street photo screenshot is also distributed under CC BY-SA 4.0.
+- [Poly Haven](https://polyhaven.com/license) materials, CC0. Individual source links and survey credits appear in [credits.html](dist/credits.html).
 
 ## Try it
 

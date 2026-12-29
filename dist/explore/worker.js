@@ -255,21 +255,46 @@ function cell(layers, { i, j, size, res }) {
     if (w < 5 || w > 10) continue;
     const len = Math.hypot(u - x, v - z);
     for (const side of [-1, 1])
-      for (let d = 6; d < len; d += 16) {
-        const off = side * (w * 0.5 + 1.62),
-          a = x + ((u - x) * d + (v - z) * off) / len,
-          b = z + ((v - z) * d - (u - x) * off) / len;
-        if (
-          a < 0 ||
-          b < 0 ||
-          a >= size ||
-          b >= size ||
-          !clear(a, b) ||
-          near(a, b, roads, w * 0.5 + 0.4)
-        )
-          continue;
-        if (rand() < 0.68) trees.push([a, b, 5 + rand() * 3, rand()]);
-        else lamps.push([a, b]);
+      for (let d = 3.5; d < len; d += 12.5) {
+        // A bike path or a parallel carriageway may occupy the
+        // verge. Test each road at its own width before placing a trunk.
+        for (const gap of [1.95, 3.8, 5.45]) {
+          const off = side * (w * 0.5 + gap),
+            a = x + ((u - x) * d + (v - z) * off) / len,
+            b = z + ((v - z) * d - (u - x) * off) / len;
+          if (
+            a < 0 ||
+            b < 0 ||
+            a >= size ||
+            b >= size ||
+            WorldMath.hit(a, b, 1.08, buildings) ||
+            within(a, b, waters)
+          )
+            continue;
+          if (
+            roads.some((r) => {
+              const [x, z, u, v, width] = r,
+                m = width / 2 + 0.38;
+              if (
+                a < Math.min(x, u) - m ||
+                a > Math.max(x, u) + m ||
+                b < Math.min(z, v) - m ||
+                b > Math.max(z, v) + m
+              )
+                return false;
+              return !!near(a, b, [r], m);
+            })
+          )
+            continue;
+          if (
+            trees.some(([x, z]) => (x - a) ** 2 + (z - b) ** 2 < 18) ||
+            lamps.some(([x, z]) => (x - a) ** 2 + (z - b) ** 2 < 16)
+          )
+            break;
+          if (rand() < 0.74) trees.push([a, b, 5.7 + rand() * 3.4, rand()]);
+          else lamps.push([a, b]);
+          break;
+        }
       }
   }
   for (const b of buildings) {

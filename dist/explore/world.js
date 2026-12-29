@@ -30,11 +30,12 @@ function lighting(scene) {
     const [name, top, horizon, color, power, skyLight, h] = hours[hour];
     angle = new T.Vector3(1, h, -0.62).normalize();
     const u = dome.material.uniforms;
+    u.exposure.value = [1.05, 0.46, 0.01][hour];
     u.top.value.set(top);
     u.horizon.value.set(horizon);
     u.light.value.set(color);
     u.sun.value.copy(angle);
-    scene.fog = new T.FogExp2(horizon, hour === 2 ? 0.0028 : 0.00072);
+    scene.fog = new T.FogExp2(horizon, hour === 2 ? 0.0028 : 0.0004);
     sun.color.set(color);
     sun.intensity = power;
     ambient.intensity = skyLight;
@@ -43,12 +44,14 @@ function lighting(scene) {
   set(0);
   return {
     set,
+    environment: dome.material.uniforms,
     move(camera, p, y) {
       dome.position.copy(camera.position);
       sun.target.position.set(Math.floor(p.x), y, Math.floor(p.z));
       sun.position.copy(sun.target.position).addScaledVector(angle, 120);
     },
     close() {
+      dome.material.uniforms.photograph.value.dispose();
       sun.shadow.dispose();
     },
   };
@@ -72,6 +75,8 @@ function traffic(scene) {
       const car = vehicle(color, true);
       car.visible = false;
       scene.add(car);
+      const headlights = new T.SpotLight(0xffedcd, 0, 54, 0.55, 0.64, 1.65);
+      scene.add(headlights, headlights.target);
       return car;
     },
   );
@@ -255,15 +260,18 @@ export function run(root, signal, { start, name, route, presets, preset }) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(67, 1, 0.08, 7800);
   const light = lighting(scene),
-    car = vehicle(),
+    car = vehicle(undefined, false, light.environment),
     bots = traffic(scene),
     radar = el(".aw-radar canvas").getContext("2d");
   scene.add(car);
+  const headlights = new T.SpotLight(0xffedcd, 0, 54, 0.55, 0.64, 1.65);
+  scene.add(headlights, headlights.target);
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const keys = new Set(),
     on = (a, t, f, opts = {}) => a.addEventListener(t, f, { ...opts, signal });
   let mode = route ? "hike" : preset ? "drive" : "walk",
     hour = 0,
+    satellite = false,
     stream,
     local,
     ready = false,
@@ -403,6 +411,23 @@ export function run(root, signal, { start, name, route, presets, preset }) {
         18000,
       );
   }
+  function imagery(active) {
+    satellite = active;
+    btn("satellite").setAttribute("aria-pressed", String(active));
+    el("#aw-imagery").hidden = !active;
+    el("#aw-source").hidden = active;
+    light.set(hour);
+    if (active) {
+      pitch = -1.24;
+      lift = 2020;
+      scene.fog.density = 0.000105;
+      tell("Carico Sentinel-2 · 2016…", 15000);
+    } else {
+      lift = 75;
+      pitch = -0.48;
+    }
+    stream?.setSatellite(active);
+  }
   function reset(ll, keep = false) {
     stream?.close();
     local = frame(ll);
@@ -419,6 +444,13 @@ export function run(root, signal, { start, name, route, presets, preset }) {
     }
     trail = route?.segs.map((g) => g.map((pt) => local.local(pt)));
     stream = new Stream(scene, local, lite, changed);
+    stream.onSatellite = (ok) => {
+      if (!ok) {
+        imagery(false);
+        tell("Satellite non disponibile · vista simulata", 4500);
+      } else tell("", 1);
+    };
+    if (satellite) imagery(true);
     stream.tick(p);
     tell("Carico la zona…", 20000);
   }
@@ -429,6 +461,10 @@ export function run(root, signal, { start, name, route, presets, preset }) {
   }
   function setMode(k) {
     stopAuto();
+    if (satellite) {
+      imagery(false);
+      tell("", 0);
+    }
     mode = k;
     p.v = 0;
     first = mode !== "drive";
@@ -445,6 +481,16 @@ export function run(root, signal, { start, name, route, presets, preset }) {
       snap();
   }
   function action(k) {
+    if (k === "satellite") {
+      const next = !satellite;
+      setMode("fly");
+      if (next) {
+        hour = 0;
+        imagery(true);
+      }
+      return;
+    }
+    if (satellite && ["camera", "snap", "auto"].includes(k)) setMode("fly");
     if (choices.includes(k)) return setMode(k);
     if (k === "camera") {
       first = !first;
@@ -455,6 +501,7 @@ export function run(root, signal, { start, name, route, presets, preset }) {
     if (k === "sun") {
       hour = (hour + 1) % 3;
       tell(light.set(hour));
+      if (satellite) scene.fog.density = 0.000105;
     }
     if (k === "snap") {
       stopAuto();
@@ -567,7 +614,10 @@ export function run(root, signal, { start, name, route, presets, preset }) {
   });
   on(canvas, "lostpointercapture", () => (drag = null));
   on(canvas, "wheel", (e) => {
-    if (mode === "fly") lift = clamp(lift + e.deltaY * 0.23, 2, 900);
+    if (mode === "fly")
+      lift = satellite
+        ? clamp(lift + e.deltaY * 1.35, 380, 2900)
+        : clamp(lift + e.deltaY * 0.23, 2, 900);
   });
   const is = (...kk) => +kk.some((k) => keys.has(k));
   function travel(dt) {
@@ -606,7 +656,10 @@ export function run(root, signal, { start, name, route, presets, preset }) {
       rise = is("KeyE") - is("KeyQ");
     const fly = mode === "fly",
       driving = mode === "drive";
-    if (fly) lift = clamp(lift + rise * dt * 38, 2, 900);
+    if (fly)
+      lift = satellite
+        ? clamp(lift + rise * dt * 240, 380, 2900)
+        : clamp(lift + rise * dt * 38, 2, 900);
     const blocked = (x, z) => {
       if (!stream.at(x, z)) {
         if (performance.now() > noticeUntil)
@@ -652,7 +705,7 @@ export function run(root, signal, { start, name, route, presets, preset }) {
       c = stream.at(p.x, p.z),
       s = stream.nearest(p, "roads", 16);
     offroad = !s || s.d > s.w / 2 + 0.6;
-    el("#aw-name").textContent = nearestName;
+    el("#aw-name").textContent = satellite ? "Satellite · 2016" : nearestName;
     el("#aw-coords").textContent = ll.map((v) => v.toFixed(5)).join("  ·  ");
     el(".aw-meter strong").textContent = Math.round(Math.abs(p.v) * 3.6);
     el(".aw-track i").style.width =
@@ -680,11 +733,16 @@ export function run(root, signal, { start, name, route, presets, preset }) {
       lastStream = now;
     }
     if (!ready) return;
+    for (const material of [stream.shared.wall, stream.shared.urban])
+      material.userData.illumination.value = [0, 0.18, 1][hour];
+    const showing = satellite && !!stream.far?.material.map;
     // The shadow camera only covers the neighbourhood around the player.
     for (const c of stream.cells.values()) {
+      c.group.visible = !showing;
+      if (showing) continue;
       const far =
         Math.hypot(c.x + c.size / 2 - p.x, c.z + c.size / 2 - p.z) >
-        c.size * 1.25;
+        c.size * 1.65;
       c.group.children.forEach((o) => {
         if (o.isInstancedMesh || o.geometry.attributes.color)
           o.castShadow = !far;
@@ -711,11 +769,20 @@ export function run(root, signal, { start, name, route, presets, preset }) {
             : 0.38;
       });
     }
-    bots(stream, p, dt, el("#aw-traffic").checked);
+    bots(stream, p, dt, !showing && el("#aw-traffic").checked);
     const yaw = p.yaw + look,
       sx = Math.sin(yaw),
       sz = -Math.cos(yaw),
       drive = mode === "drive";
+    headlights.intensity = drive && hour > 0 ? (hour === 2 ? 465 : 82) : 0;
+    const dx = Math.sin(p.yaw),
+      dz = -Math.cos(p.yaw);
+    headlights.position.set(p.x + dx * 2.19, y + 0.73, p.z + dz * 2.19);
+    headlights.target.position.set(
+      p.x + dx * 14,
+      stream.height(p.x + dx * 14, p.z + dz * 14) ?? y,
+      p.z + dz * 14,
+    );
     const ahead = stream.height(p.x + sx * 7, p.z + sz * 7) ?? y;
     const slope = mode === "fly" ? 0 : Math.atan2(ahead - y, 7);
     const back = first ? 0 : drive ? 7.2 : 5.5;
@@ -750,6 +817,17 @@ export function run(root, signal, { start, name, route, presets, preset }) {
   return {
     action,
     geo,
+    visit({ point, heading }) {
+      setMode("walk");
+      title = "Foligno";
+      home = point;
+      start = point;
+      el("#aw-preset").value = "";
+      el("#aw-preset").options[0].textContent = "Foligno · punto della foto";
+      reset(point);
+      p.yaw = (heading * Math.PI) / 180;
+      keepHeading = true;
+    },
     height: () => lastY,
     pause(v) {
       paused = v;

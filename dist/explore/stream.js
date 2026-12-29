@@ -1,7 +1,8 @@
 import * as T from "../vendor/three.module.js";
 import { resources, renderCell, dispose } from "./art.js";
+import { mosaic } from "./satellite.js";
 const { wrap, N, near, inside, hit } = WorldMath;
-const bundled = new Set(["8770-6022", "8772-6027", "8768-6020"]);
+const bundled = new Set(["8770-6022", "8770-6023", "8772-6027", "8768-6020"]);
 async function url(i, j) {
   const x = Math.floor(i / 4),
     y = Math.floor(j / 4),
@@ -140,6 +141,51 @@ export class Stream {
       this.fail(job);
     }
   }
+  setSatellite(active) {
+    this.aerial = active;
+    this.imaging?.abort();
+    const mesh = this.far;
+    if (!mesh) return;
+    if (!active) {
+      mesh.material.map?.dispose();
+      mesh.material.map = null;
+      mesh.material.vertexColors = true;
+      mesh.material.needsUpdate = true;
+      mesh.position.y = 0;
+      return;
+    }
+    const controller = (this.imaging = new AbortController());
+    const deadline = setTimeout(() => controller.abort(), 12500);
+    mosaic(mesh.userData.i, mesh.userData.j, controller.signal)
+      .then((canvas) => {
+        if (
+          this.closed ||
+          !this.aerial ||
+          mesh !== this.far ||
+          this.imaging !== controller
+        )
+          return;
+        const tex = new T.CanvasTexture(canvas);
+        tex.colorSpace = T.SRGBColorSpace;
+        tex.anisotropy = 4;
+        mesh.material.map?.dispose();
+        mesh.material.map = tex;
+        mesh.material.vertexColors = false;
+        mesh.material.needsUpdate = true;
+        mesh.position.y = 9;
+        this.onSatellite?.(true);
+      })
+      .catch(() => {
+        if (
+          !this.closed &&
+          this.aerial &&
+          mesh === this.far &&
+          this.imaging === controller
+        )
+          this.onSatellite?.(false);
+      })
+      .finally(() => clearTimeout(deadline));
+  }
   async landscape(i, j) {
     const key = (this.landKey = i + "," + j),
       n = 192,
@@ -174,6 +220,8 @@ export class Stream {
     mesh.position.set((i - x) * size, 0, (j - z) * size);
     if (this.far) dispose(this.far);
     this.far = mesh;
+    Object.assign(mesh.userData, { i, j });
+    if (this.aerial) this.setSatellite(true);
     this.scene.add(mesh);
   }
   at(x, z) {
@@ -281,6 +329,7 @@ export class Stream {
   }
   close() {
     this.closed = true;
+    this.imaging?.abort();
     this.worker.terminate();
     for (const job of this.pending.values()) job.output?.bitmap?.close();
     for (const c of this.cells.values()) dispose(c.group, this.keep);

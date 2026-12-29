@@ -70,7 +70,7 @@
  <label>Dettaglio<select id="aw-quality"><option value="high">Alto</option><option value="lite">Leggero</option></select></label>
  <label>Traffico simulato<input id="aw-traffic" type="checkbox" checked></label>
  <hr><b>Immagini reali</b>
- ${button("street", "camera", "Foto stradali Panoramax", true) + button("real", "scan", "Rilievi 3D e satellite", true)}
+ ${button("satellite", "globe", "Satellite 3D · senza token", true) + button("gallery", "images", "Foligno · 7 foto reali", true) + button("street", "camera", "Foto stradali Panoramax", true) + button("real", "scan", "Rilievi 3D e altri dati", true)}
  <hr><b>Come muoversi</b>
  <p>WASD o frecce per muoverti. Trascina la scena per guardarti intorno. Spazio frena, C cambia visuale, R torna sulla strada. In volo usa E per salire e Q per scendere. Esc chiude.</p>
  <p>La scena è una simulazione. Altezze, edifici e vegetazione sono indicativi. Strade, ponti e gallerie possono essere incompleti.</p>
@@ -80,7 +80,7 @@
  <div class="aw-hints aw-glass"><span>W A S D</span> Muoviti <span>C</span> Visuale <span>R</span> Strada</div>
  <div class="aw-glass aw-meter"><div><strong>0</strong><small>km/h</small></div><div class="aw-track"><i></i></div><div id="aw-alt"></div></div>
  <div class="aw-touch"><div>${button("left", "chevron-left", "Sinistra") + button("right", "chevron-right", "Destra")}</div><div class="aw-fly" hidden>${button("rise", "chevrons-up", "Sali") + button("drop", "chevrons-down", "Scendi")}</div><div>${button("back", "arrow-down", "Indietro") + button("forward", "arrow-up", "Avanti")}</div></div>
- <div class="aw-credit">Scena simulata · <a target="_blank" rel="noopener" href="credits.html">© OpenStreetMap · OpenFreeMap · © OpenMapTiles · Mapzen</a></div>
+ <div class="aw-credit"><span id="aw-source">Scena simulata</span><span id="aw-imagery" hidden><a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at/" target="_blank" rel="noopener">EOX IT Services GmbH</a> · Contains modified Copernicus Sentinel data 2016 · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br></span> · <a target="_blank" rel="noopener" href="credits.html">© OpenStreetMap · OpenFreeMap · © OpenMapTiles · Mapzen</a></div>
  <section class="aw-real" hidden></section>
  `;
     document.body.append(modal);
@@ -96,6 +96,7 @@
       real = modal.querySelector(".aw-real");
     function leaveReal() {
       real.hidden = true;
+      real.onkeydown = null;
       real.replaceChildren();
       engine?.pause(false);
     }
@@ -134,6 +135,29 @@
         close();
         placeAt(ll, 17, false);
         Street.search(ll);
+        return;
+      }
+      if (k === "gallery") {
+        engine.pause(true);
+        real.hidden = false;
+        real.innerHTML = button("return", "arrow-left", "World", true);
+        import("./foligno.js")
+          .then(({ gallery }) => {
+            if (closed || real.hidden || real.querySelector("iframe")) return;
+            gallery(
+              real,
+              engine.geo(),
+              (frame) => {
+                leaveReal();
+                engine.visit(frame);
+              },
+              button,
+            );
+          })
+          .catch(() => {
+            leaveReal();
+            opts.hidden = false;
+          });
         return;
       }
       if (k === "real") {
