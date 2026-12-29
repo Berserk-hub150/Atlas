@@ -1,5 +1,7 @@
 # Atlas
 
+[Open Atlas](https://berserk-hub150.github.io/Atlas/) · [Drive in Foligno](https://berserk-hub150.github.io/Atlas/#world)
+
 Atlas is a browser-based map and route planner with an Italian interface. It starts in Florence. Search for another town, an address or a latitude/longitude pair to move elsewhere.
 
 ## Run locally

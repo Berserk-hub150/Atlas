@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas · Mappe, percorsi e sentieri</title>
+    <meta
+      name="description"
+      content="Esplora la mappa, pianifica un percorso o guida in 3D con Atlas World."
+    />
+    <link rel="icon" href="./dist/img/atlas.svg" />
+    <script>
+      // Resolve relative to the project path, including on GitHub Pages.
+      const app = new URL("./dist/", location.href);
+      app.search = location.search;
+      app.hash = location.hash;
+      location.replace(app.href);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=./dist/" /></noscript>
+  </head>
+  <body>
+    <a href="./dist/">Apri Atlas</a> · <a href="./dist/#world">Apri Atlas World</a>
+  </body>
+</html>
